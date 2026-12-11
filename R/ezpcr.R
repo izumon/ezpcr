@@ -6,18 +6,12 @@
 #' @export
 ezUpdate<-function()
 {
-    if(!"pak" %in% installed.packages())
+    if(!requireNamespace("pak",quietly=TRUE))
     {
         install.packages("pak")
     }
-    library(devtools)
-    library(pak)
-    tryCatch(
-    pak::pak("izumon/ezpcr"),
-    error = function(e) e,
-    finally = devtools::install_github("izumon/ezpcr")
-    )
-    return()
+    pak::pak("izumon/ezpcr")
+    message("Rを再起動してください")
 }
 
  #' ezread
@@ -258,8 +252,13 @@ custom_scale <- function(x) {
     {
         samplenames<-unique(data$Samples)
     }
+        group <- rep(NA,NROW(data))
+        for(w in samplenames[order(nchar(as.character(samplenames)))])
+        {
+            group[grepl(w,data$Samples)]<-w
+        }
         datas<-lapply(samplenames,function(x) {
-            d<-data[grepl(x,data$Samples),]
+            d<-data[which(group==x),]
             cat(sprintf("\033[31m%s\033[0m is renamed to \033[32m%s\033[0m\r\n",paste(unique(d$Samples),collapse=", "),x))
             d[grepl(x,d$Samples),"Samples"] <- x
             return(d)
@@ -534,21 +533,32 @@ ttest <- function(data, control,samples=c()){
         print(tg)
         tdata <- subset(data,subset=Targets==tg)
         #get control data
-        con <- tdata[grepl(control,tdata$Samples),]
-        tdata$compare<-tdata$Samples
-        for(w in samples)
+        tdata$compare<-as.character(tdata$Samples)
+        groups <- c(control,as.character(samples))
+        for(w in groups[order(nchar(groups))])
         {
             tdata[grepl(w,tdata$Samples),"compare"]<-w
+        }
+        con <- tdata[tdata$compare==control,]
+        for(w in samples)
+        {
             compdata<-tdata[tdata$compare==w,"dCt"]
             p_value <- t.test(con$dCt,compdata)$p.value
             tdata<- mutate(tdata, p_val=if_else(compare == w, p_value, p_val))
         }
-        tdata$p_adjust <- p.adjust(tdata$p_val,method="BH")
+
+        u <- unique(tdata[tdata$compare %in% setdiff(samples,control),c("compare","p_val")])
+        tdata$p_adjust <- p.adjust(u$p_val,method="BH")[match(tdata$compare,u$compare)]
+        tdata$p_adjust[is.na(tdata$p_adjust)] <- 1
+                                                                        
+        #tdata$p_adjust <- p.adjust(tdata$p_val,method="BH")
+
+
         return(tdata)
     })%>% bind_rows() #end lapply============
 
     # 列signif に * ** を追加
-    if(pair==TRUE || NROW(samples)>1)
+    if(NROW(samples)==1)
     {
         results<-mutate(results, signif = if_else(p_val<0.05,"*",""),
             signif=if_else(p_val<0.01,"**",signif))
@@ -601,7 +611,7 @@ wilcoxtest <- function(data, control,samples){
             tdata[grepl(w,tdata$Samples),"compare"]<-w
 
             compdata<-tdata[tdata$compare==w,"dCt"]
-            p_value <- t.test(con$dCt,compdata)$p.value
+            p_value <- wilcox.test(con$dCt,compdata)$p.value
             tdata<- mutate(tdata, p_val=if_else(compare == w, p_value, p_val))
         }
         tdata$p_adjust <- p.adjust(tdata$p_val,method="BH")
