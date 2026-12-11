@@ -181,31 +181,35 @@ library(dplyr)
  #'
  #' This function creates bar plots.
  #' ezpcrで出力されたデータを棒グラフにする.
- #' @param data dataframe that contains Samples,Targets,RQ,Signif
- #' @param samplenames sample names that is contained in dataframe$Samples.
- #' @param targets gene names that is contained in dataframe$Targets.
- #' @param dot TRUE/FALSE, indicationg whether the plot includes a dotplot .
- #' @param LOG10 TRUE/FALSE, create the plot on a log scale .
+ #' @param data dataframe that contains Samples,Targets,RQ. biologicalControl column is required if controlIsOne is TRUE.
+ #' @param samplenames sample names contained in column Samples. Samples are matched partially and grouped into one bar (ex. "siRNA1" groups "siRNA1-1" and "siRNA1-2"). If a sample matches several names, the longest name is used. Samples that match no name are removed. Bars are displayed in this order. If omitted, all samples are displayed.
+ #' @param targets gene names contained in column Targets (exact match). If both genes and targets are given, only genes contained in both are displayed.
+ #' @param dot TRUE/FALSE, indicating whether the plot includes a dotplot.
+ #' @param LOG10 TRUE/FALSE, create the plot on a log scale.
  #' @param linewidth line thickness of axis lines and bar plot lines.
  #' @param barwidth bar width. default=0.70.
  #' @param errorbarwidth error bar width. default=0.50.
- #' @param textSize text size of tick labels.
- #' @param labelSize text size of sample labels.
+ #' @param textSize text size of tick labels, including sample names.
+ #' @param labelSize text size of the title of y axis.
  #' @param titleSize text size of gene name.
  #' @param legendPosition position of legend. "none"=no legends "right","top","bottom","left"=legend positions
- #' @param genes selected genes that are contained in dataframe$Targets.
- #' @param titleSize significance ex) list(c("sampleA","sampleB")).
- #' @param color Bar colors. the number of bar colors has to be greater than number of samples.
+ #' @param genes gene names contained in column Targets (exact match). Plots are created in this order. If omitted, plots of all genes are created.
+ #' @param signiflist pairs of sample names between which significance bars are drawn. ex) list(c("ctrl","sampleA"),c("ctrl","sampleB")). The text above each bar is taken from significant_column of the second sample.
+ #' @param color Bar colors. the number of bar colors has to be equal to or greater than number of samples.
  #' @param dotsize Size of dots. if dot option is TRUE, this option is applied to dot plot.
- #' @param newline line feed characters. the characters separate sample name and add new line character. 
- #' @param y_extension scale that extends max value of y axis. 
- #' @param technical TRUE technical replicate is remained / FALSE technical control is removed
- #' @param significant_column text column that is put above significance bar.
- #' @param txtNotSignif text if this data is not significant, txtNotSignif is put above significance bar.
- #' @param signifSize text size of text of significant.
- #' @return list(plot); function names(returned value) returns gene names.
- #' @examples p <- ezGraph(dataframe,samplenames=c("S1","S2","S3"),dot=FALSE,genes=c("gene1","gene2"),color=c("red","blue","white"))
- #' plot(p)
+ #' @param newline line feed characters. the characters in sample names are replaced with new line.
+ #' @param y_extension scale that extends max value of y axis. This is ignored if LOG10 is TRUE.
+ #' @param controlIsOne TRUE... RQ of samples whose name is equal to biologicalControl column is set to 1.
+ #' @param technical TRUE technical replicate is remained / FALSE technical replicate is grouped together by ezShrink.
+ #' @param significant_column column name of the text that is put above significance bar. This is used with signiflist.
+ #' @param textNotSignif text that is put above significance bar if the data is not significant.
+ #' @param signifSize text size of text above significance bar.
+ #' @return list of ggplot objects. names(returned value) returns gene names. Bars show mean of RQ and error bars show standard deviation. If data contains signif column (ex. created by ttest) and signiflist is not given, the text of signif is put above bars.
+ #' @examples
+ #' \dontrun{
+ #' p <- ezGraph(data,samplenames=c("S1","S2","S3"),genes=c("gene1","gene2"),color=c("red","blue","white"))
+ #' plot(p[["gene1"]])
+ #' }
  #' @export
 ezGraph<-function(data,samplenames=NULL,targets=c(),dot=FALSE,linewidth=2,barwidth=0.70,errorbarwidth=0.5,textSize=22,labelSize=26,titleSize=32,legendPosition="none",genes=NULL,signiflist=list(),color=c(),dotsize=3,newline=" ",y_extension=1.05,controlIsOne=TRUE,technical=TRUE,significant_column="signif",textNotSignif="n.s.",signifSize=10,LOG10=FALSE)
 {

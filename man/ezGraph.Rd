@@ -31,13 +31,13 @@ ezGraph(
 )
 }
 \arguments{
-\item{data}{dataframe that contains Samples,Targets,RQ,Signif}
+\item{data}{dataframe that contains Samples,Targets,RQ. biologicalControl column is required if controlIsOne is TRUE.}
 
-\item{samplenames}{sample names that is contained in dataframe$Samples.}
+\item{samplenames}{sample names contained in column Samples. Samples are matched partially and grouped into one bar (ex. "siRNA1" groups "siRNA1-1" and "siRNA1-2"). If a sample matches several names, the longest name is used. Samples that match no name are removed. Bars are displayed in this order. If omitted, all samples are displayed.}
 
-\item{targets}{gene names that is contained in dataframe$Targets.}
+\item{targets}{gene names contained in column Targets (exact match). If both genes and targets are given, only genes contained in both are displayed.}
 
-\item{dot}{TRUE/FALSE, indicationg whether the plot includes a dotplot .}
+\item{dot}{TRUE/FALSE, indicating whether the plot includes a dotplot.}
 
 \item{linewidth}{line thickness of axis lines and bar plot lines.}
 
@@ -45,42 +45,48 @@ ezGraph(
 
 \item{errorbarwidth}{error bar width. default=0.50.}
 
-\item{textSize}{text size of tick labels.}
+\item{textSize}{text size of tick labels, including sample names.}
 
-\item{labelSize}{text size of sample labels.}
+\item{labelSize}{text size of the title of y axis.}
 
-\item{titleSize}{significance ex) list(c("sampleA","sampleB")).}
+\item{titleSize}{text size of gene name.}
 
 \item{legendPosition}{position of legend. "none"=no legends "right","top","bottom","left"=legend positions}
 
-\item{genes}{selected genes that are contained in dataframe$Targets.}
+\item{genes}{gene names contained in column Targets (exact match). Plots are created in this order. If omitted, plots of all genes are created.}
 
-\item{color}{Bar colors. the number of bar colors has to be greater than number of samples.}
+\item{signiflist}{pairs of sample names between which significance bars are drawn. ex) list(c("ctrl","sampleA"),c("ctrl","sampleB")). The text above each bar is taken from significant_column of the second sample.}
+
+\item{color}{Bar colors. the number of bar colors has to be equal to or greater than number of samples.}
 
 \item{dotsize}{Size of dots. if dot option is TRUE, this option is applied to dot plot.}
 
-\item{newline}{line feed characters. the characters separate sample name and add new line character.}
+\item{newline}{line feed characters. the characters in sample names are replaced with new line.}
 
-\item{y_extension}{scale that extends max value of y axis.}
+\item{y_extension}{scale that extends max value of y axis. This is ignored if LOG10 is TRUE.}
 
-\item{technical}{TRUE technical replicate is remained / FALSE technical control is removed}
+\item{controlIsOne}{TRUE... RQ of samples whose name is equal to biologicalControl column is set to 1.}
 
-\item{significant_column}{text column that is put above significance bar.}
+\item{technical}{TRUE technical replicate is remained / FALSE technical replicate is grouped together by ezShrink.}
 
-\item{signifSize}{text size of text of significant.}
+\item{significant_column}{column name of the text that is put above significance bar. This is used with signiflist.}
 
-\item{LOG10}{TRUE/FALSE, create the plot on a log scale .}
+\item{textNotSignif}{text that is put above significance bar if the data is not significant.}
 
-\item{txtNotSignif}{text if this data is not significant, txtNotSignif is put above significance bar.}
+\item{signifSize}{text size of text above significance bar.}
+
+\item{LOG10}{TRUE/FALSE, create the plot on a log scale.}
 }
 \value{
-list(plot); function names(returned value) returns gene names.
+list of ggplot objects. names(returned value) returns gene names. Bars show mean of RQ and error bars show standard deviation. If data contains signif column (ex. created by ttest) and signiflist is not given, the text of signif is put above bars.
 }
 \description{
 This function creates bar plots.
 ezpcrで出力されたデータを棒グラフにする.
 }
 \examples{
-p <- ezGraph(dataframe,samplenames=c("S1","S2","S3"),dot=FALSE,genes=c("gene1","gene2"),color=c("red","blue","white"))
-plot(p)
+\dontrun{
+p <- ezGraph(data,samplenames=c("S1","S2","S3"),genes=c("gene1","gene2"),color=c("red","blue","white"))
+plot(p[["gene1"]])
+}
 }
