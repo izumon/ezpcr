@@ -329,7 +329,7 @@ custom_scale <- function(x) {
     #引数で有意差を追加
     PSIGNIF<-NULL #有意差プロット
     if(length(signiflist)!=0){
-        PSIGNIF <- ezSignif(data1,pairs=signiflist,textsize=labelSize,significant_column=significant_column,txtNotSignif=textNotSignif,signifSize=signifSize,LOG10=LOG10)
+        PSIGNIF <- ezSignif(data1,pairs=signiflist,textsize=labelSize,significant_column=significant_column,txtNotSignif=textNotSignif,signifSize=signifSize,LOG10=FALSE)
 
     #add text ===
 #  p<-last_plot()+geom_signif(
@@ -806,7 +806,7 @@ ezSignif<-function(data,pairs=list(),textsize=3.88,size=0.5,tip_length=0,signifi
                             }) %>% unlist()
 
     #yの下限、上限を取得
-    if(log10==TRUE)
+    if(LOG10==TRUE)
     {
         RQ=log10(data$RQ)
         print("y axis is set to log10 sale") 
