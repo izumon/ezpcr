@@ -657,9 +657,10 @@ ezHeatmap<-function(data, samplenames=c(), titlename="", legend=FALSE, flip=FALS
     }
     if(NROW(samplenames) >0)
     {
-        for(w in samplenames)
+        orig <- data$Samples
+        for(w in samplenames[order(nchar(samplenames))])
         {
-            data[grepl(w,data$Samples),"Samples"]<-w
+            data[grepl(w,orig),"Samples"]<-w
         }
     }
 
