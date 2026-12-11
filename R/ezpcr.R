@@ -120,13 +120,8 @@ library(dplyr)
         icontrol<-t(icontrol)
     }
 
-    icon <- icontrol[,grepl(internalControl,colnames(icontrol))]
-        if(NROW(unlist(strsplit(internalControl,"\\|")))>1)
-        {
-            icontrol<-  icon %>% apply(1,mean)
-        }else{
-            icontrol<- icon %>% mean
-        }
+    icon <- icontrol[,grepl(internalControl,colnames(icontrol)),drop=FALSE]
+    icontrol <- rowMeans(icon)
 
 #dCt
     x3$dCt<-x3$Ct
