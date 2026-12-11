@@ -646,11 +646,15 @@ ezJoin<-function(data1,data2)
 #' @param legend add heat map legend
 #' @param flip turn the data matrix.
 #' @export
-ezHeatmap<-function(data,samplenames=c(),titlename="",legend=FALSE,flip=FALSE)
+ezHeatmap<-function(data, samplenames=c(), titlename="", legend=FALSE, flip=FALSE, clust_col=TRUE, clust_row=TRUE, genes=c())
 {
-    if(!("ComplexHeatmap" %in% installed.packages()))
+    if(!requireNamespace("ComplexHeatmap",quietly=TRUE))
     {
-        install.packages(c("heatmap3","viridisLite","reshape2","RColorBrewer","gpar"))
+        if(!requireNamespace("BiocManager",quietly=TRUE))
+        {
+            install.packages("BiocManager")
+        }
+        BiocManager::install(c("ComplexHeatmap","viridisLite","RColorBrewer"),update=FALSE,ask=FALSE)
     }
     if(!("genefilter" %in% installed.packages()))
     {
@@ -663,12 +667,22 @@ ezHeatmap<-function(data,samplenames=c(),titlename="",legend=FALSE,flip=FALSE)
             data[grepl(w,data$Samples),"Samples"]<-w
         }
     }
-    library(heatmap3)
+
+    if(NROW(genes)>0)
+    {
+        data <- data[ data$Targets %in% genes,]
+        data$Targets <- factor(data$Targets,levels=genes)
+    }
+
     library(genefilter)
     library(RColorBrewer)
     library(viridisLite)
     library(ComplexHeatmap)
     library(grid)
+
+    if(NROW(samplenames)!=0){
+    data$Samples <- factor(data$Samples,samplenames)
+    }
 
     mat<-tapply(data$dCt,list(data$Targets,data$Samples),mean)
     mat.z<-genescale(-mat,1,method="Z")
@@ -681,6 +695,8 @@ ezHeatmap<-function(data,samplenames=c(),titlename="",legend=FALSE,flip=FALSE)
 	clustering_method_columns ="ward.D2", #列のクラスタリングメソッド
 	column_names_gp = grid::gpar(fontsize = 18), #列ラベルの間隔
     column_names_rot = 90, #角度
+    cluster_rows=clust_row,
+    cluster_columns=clust_col,
 	row_names_gp = grid::gpar(fontsize = 18), #行ラベルの間隔
 	row_dend_width = unit(35, "mm"), #行デンドログラムの長さ
     row_dend_gp = gpar(lwd = 1, col = "black"), #デンドログラムのライン幅

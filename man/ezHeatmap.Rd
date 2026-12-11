@@ -10,7 +10,10 @@ ezHeatmap(
   samplenames = c(),
   titlename = "",
   legend = FALSE,
-  flip = FALSE
+  flip = FALSE,
+  clust_col = TRUE,
+  clust_row = TRUE,
+  genes = c()
 )
 }
 \arguments{
