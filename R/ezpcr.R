@@ -776,6 +776,19 @@ ezShrink<-function(data)
 #' @param tip_length tip of significant bar size,
 #' @param significant_column you can set optional data column as annotation, default="signif"
 #' @return ggsignif::geom_signif
+#' @examples
+#' \dontrun{
+#' # ezSignif is usually called through signiflist of ezGraph.
+#' # 1. add signif column
+#' data <- ttest(data, control="ESC1", samples=c("iPSC1","iPSC2"))
+#'
+#' # 2. draw lines between ESC1-iPSC1 and ESC1-iPSC2
+#' # (if the lines are not displayed, increase y_extension)
+#' p <- ezGraph(data, samplenames=c("ESC1","iPSC1","iPSC2"),
+#'              signiflist=list(c("ESC1","iPSC1"), c("ESC1","iPSC2")),
+#'              y_extension=1.5)
+#' plot(p[["gene1"]])
+#' }
 #' @export
 ezSignif<-function(data,pairs=list(),textsize=3.88,size=0.5,tip_length=0,significant_column="signif",txtNotSignif="n.s.",signifSize=25,LOG10=FALSE)
 {
