@@ -10,11 +10,24 @@ ttest(data, control, samples = c())
 \arguments{
 \item{data}{data frame which contains Samples,Targets and dCt.}
 
-\item{control}{control name which is contaied in column Samples.}
+\item{control}{control name contained in column Samples. Matched partially, as with samples.}
 
-\item{samples}{sample names which is contaied in column Samples.}
+\item{samples}{sample names contained in column Samples, each of which is compared with control. Samples are matched partially and grouped (ex. "siRNA1" groups "siRNA1-1" and "siRNA1-2"). If a sample matches several names (including control), the longest name is used. If omitted, every sample that does not match control is compared separately.}
+}
+\value{
+data frame. The following columns are added to data.
+\itemize{
+\item p_val: p value of Welch's t test of dCt for each gene (1 if the sample was not compared).
+\item p_adjust: p value adjusted by BH method within each gene (1 if the sample was not compared).
+\item signif: "*" (p<0.05) or "**" (p<0.01). p_val is used if one sample name is given in samples, otherwise p_adjust is used.
+}
 }
 \description{
 t.test
 t検定. 比較対象が複数あるときはBH法による多重検定
+}
+\examples{
+\dontrun{
+ttest(data, control="ctrl", samples=c("siRNA1","siRNA2"))
+}
 }
