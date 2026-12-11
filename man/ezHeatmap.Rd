@@ -19,15 +19,29 @@ ezHeatmap(
 \arguments{
 \item{data}{data frame which contains Samples,Targets and dCt.}
 
+\item{samplenames}{sample names contained in column Samples. Samples are matched partially and averaged (ex. "siRNA1" merges "siRNA1-1" and "siRNA1-2"). If a sample matches several names, the longest name is used. Samples that match no name are removed. If clustering is off, samples are displayed in this order.}
+
 \item{titlename}{title name of plot}
 
 \item{legend}{add heat map legend}
 
-\item{flip}{turn the data matrix.}
+\item{flip}{turn the data matrix. FALSE... rows are genes and columns are samples / TRUE... rows are samples and columns are genes.}
 
-\item{samples}{sample names which is contaied in column Samples.}
+\item{clust_col}{TRUE... columns are clustered.}
+
+\item{clust_row}{TRUE... rows are clustered.}
+
+\item{genes}{gene names contained in column Targets (exact match). Only these genes are displayed. If clustering is off, genes are displayed in this order.}
+}
+\value{
+Heatmap object of ComplexHeatmap. Colors show Z-score of -dCt calculated for each gene.
 }
 \description{
 heatmap
 heatmapを作成する。
+}
+\examples{
+\dontrun{
+ezHeatmap(data, samplenames=c("ctrl","siRNA1"), genes=c("gene1","gene2"), clust_col=FALSE, clust_row=FALSE)
+}
 }
