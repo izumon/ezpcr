@@ -211,7 +211,7 @@ library(dplyr)
  #' plot(p[["gene1"]])
  #' }
  #' @export
-ezGraph<-function(data,samplenames=NULL,targets=c(),dot=FALSE,linewidth=2,barwidth=0.70,errorbarwidth=0.5,textSize=22,labelSize=26,titleSize=32,legendPosition="none",genes=NULL,signiflist=list(),color=c(),dotsize=3,newline=" ",y_extension=1.05,controlIsOne=TRUE,technical=TRUE,significant_column="signif",textNotSignif="n.s.",signifSize=10,LOG10=FALSE)
+ezGraph<-function(data,samplenames=NULL,targets=c(),dot=FALSE,linewidth=2,barwidth=0.70,errorbarwidth=0.5,textSize=22,labelSize=26,titleSize=32,legendPosition="none",genes=NULL,signiflist=list(),color=c(),dotsize=3,newline=" ",y_extension=1.05,controlIsOne=TRUE,technical=TRUE,significant_column="signif",textNotSignif="n.s.",signifSize=10,LOG10=FALSE,ylim=NA)
 {
     library(ggplot2)
     library(dplyr)
@@ -243,7 +243,7 @@ custom_scale <- function(x) {
     if(LOG10==TRUE)
     {
         tran<-"log10"
-        data$RQ<-log10(data$RQ)
+        #data$RQ<-log10(data$RQ)
     }else{
         tran<-"identity"
     }
@@ -311,13 +311,23 @@ custom_scale <- function(x) {
     legend.position = legendPosition #without legend
     )
 
+        ymax <- max(data1$RQ) * y_extension
+        if(!is.na(ylim)){
+            ymax<-ylim
+        }
     if(LOG10==TRUE)
     {
         print("y scale is set to log")
         p<-last_plot()+ylab("Log10 Relative Quantity") 
+
+      p<-last_pot()+scale_y_log10(
+        breaks = 10^(-1:4),
+        limits =c(NA,ymax),
+        labels = trans_format("log10", math_format(10^.x))
+      )
     }else
     {
-        p<-last_plot()+ylab("Relative Quantity") + scale_y_continuous(limit=c(0,max(data1$RQ))*y_extension , expand=c(0,0), breaks = pretty_breaks(n=3), label=custom_scale, n.breaks=3)
+        p<-last_plot()+ylab("Relative Quantity") + scale_y_continuous(limit = c(0,ymax), expand=c(0,0), breaks = pretty_breaks(n=3), label=custom_scale, n.breaks=3)
     }
 
     #optional
