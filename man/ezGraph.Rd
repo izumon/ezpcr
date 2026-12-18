@@ -27,7 +27,8 @@ ezGraph(
   significant_column = "signif",
   textNotSignif = "n.s.",
   signifSize = 10,
-  LOG10 = FALSE
+  LOG10 = FALSE,
+  ylim = NA
 )
 }
 \arguments{
