@@ -294,7 +294,6 @@ custom_scale <- function(x) {
 
 	ggtitle(g)+ 
 	theme_classic()+ #シンプルなデザインに変更
-    coord_cartesian(ylim = c(0, NA))+ #エラーバーが切れるのを防ぐ
 	theme(
         plot.title = element_text(hjust=0.5), #theme : 軸の太さなどの細かい点を指定
 	axis.title.x = element_blank(),
@@ -320,14 +319,16 @@ custom_scale <- function(x) {
         print("y scale is set to log")
         p<-last_plot()+ylab("Log10 Relative Quantity") 
 
-      p<-last_pot()+scale_y_log10(
+      p<-last_plot()+scale_y_log10(
         breaks = 10^(-1:4),
         limits =c(NA,ymax),
         labels = trans_format("log10", math_format(10^.x))
       )
     }else
     {
-        p<-last_plot()+ylab("Relative Quantity") + scale_y_continuous(limit = c(0,ymax), expand=c(0,0), breaks = pretty_breaks(n=3), label=custom_scale, n.breaks=3)
+        p<-last_plot()+ylab("Relative Quantity") +
+            coord_cartesian(ylim = c(0, NA))+ #エラーバーが切れるのを防ぐ (logスケールでは0が-Infになるため付けない)
+            scale_y_continuous(limit = c(0,ymax), expand=c(0,0), breaks = pretty_breaks(n=3), label=custom_scale, n.breaks=3)
     }
 
     #optional
