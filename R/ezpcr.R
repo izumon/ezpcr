@@ -186,6 +186,7 @@ library(dplyr)
  #' @param targets gene names contained in column Targets (exact match). If both genes and targets are given, only genes contained in both are displayed.
  #' @param dot TRUE/FALSE, indicating whether the plot includes a dotplot.
  #' @param LOG10 TRUE/FALSE, create the plot on a log scale.
+ #' @param Yfix TRUE/FALSE, used with LOG10=TRUE. If TRUE, the x axis is fixed at 10^0 (=1) and the y axis has no margin (expand=c(0,0)). Bars of RQ < 1 are hidden below the axis.
  #' @param linewidth line thickness of axis lines and bar plot lines.
  #' @param barwidth bar width. default=0.70.
  #' @param errorbarwidth error bar width. default=0.50.
@@ -211,7 +212,7 @@ library(dplyr)
  #' plot(p[["gene1"]])
  #' }
  #' @export
-ezGraph<-function(data,samplenames=NULL,targets=c(),dot=FALSE,linewidth=2,barwidth=0.70,errorbarwidth=0.5,textSize=22,labelSize=26,titleSize=32,legendPosition="none",genes=NULL,signiflist=list(),color=c(),dotsize=3,newline=" ",y_extension=1.05,controlIsOne=TRUE,technical=TRUE,significant_column="signif",textNotSignif="n.s.",signifSize=10,LOG10=FALSE,ylim=NA)
+ezGraph<-function(data,samplenames=NULL,targets=c(),dot=FALSE,linewidth=2,barwidth=0.70,errorbarwidth=0.5,textSize=22,labelSize=26,titleSize=32,legendPosition="none",genes=NULL,signiflist=list(),color=c(),dotsize=3,newline=" ",y_extension=1.05,controlIsOne=TRUE,technical=TRUE,significant_column="signif",textNotSignif="n.s.",signifSize=10,LOG10=FALSE,ylim=NA,Yfix=FALSE)
 {
     library(ggplot2)
     library(dplyr)
@@ -319,11 +320,22 @@ custom_scale <- function(x) {
         print("y scale is set to log")
         p<-last_plot()+ylab("Log10 Relative Quantity") 
 
-      p<-last_plot()+scale_y_log10(
-        breaks = 10^(-1:4),
-        limits =c(NA,ymax),
-        labels = trans_format("log10", math_format(10^.x))
-      )
+      if(Yfix==TRUE)
+      {
+        p<-last_plot()+scale_y_log10(
+          breaks = 10^(-1:4),
+          labels = trans_format("log10", math_format(10^.x)),
+          expand = c(0,0)
+        )+
+          coord_cartesian(ylim = c(1, ymax)) #横軸を10^0(=1)に固定
+      }else
+      {
+        p<-last_plot()+scale_y_log10(
+          breaks = 10^(-1:4),
+          limits =c(NA,ymax),
+          labels = trans_format("log10", math_format(10^.x))
+        )
+      }
     }else
     {
         p<-last_plot()+ylab("Relative Quantity") +
